@@ -1,5 +1,5 @@
 
-const VERSION = "20261119a"
+const VERSION = "20261122a"
 const SHELL_CACHE = `lt-shell-${VERSION}`
 const FONT_CACHE = `lt-font-${VERSION}`
 
@@ -17,6 +17,7 @@ const SHELL_ASSETS = [
   "./js/data-engineer.js",
   "./js/data-designer.js",
   "./js/data-video.js",
+  "./js/answer-extras.js",
   "./assets/icon-192.png",
   "./assets/apple-touch-icon.png",
 ]

@@ -26,14 +26,29 @@ export function judgeByRules(question, puzzle) {
   return null
 }
 
+export function solutionGroups(puzzle) {
+  const extra = puzzle.solutionExtras ?? {}
+  return (puzzle.solutionKeys ?? []).map((group, index) => ({
+    words: [...group, ...(extra.add?.[index] ?? [])],
+    label: extra.labels?.[index] ?? null,
+  }))
+}
+
 export function checkSolution(answer, puzzle) {
   const normalized = normalize(answer)
-  const groups = puzzle.solutionKeys ?? []
-  const matched = groups.filter((group) =>
-    group.some((word) => normalized.includes(normalize(word)))
-  ).length
+  const groups = solutionGroups(puzzle)
+  const hits = groups.map((group) =>
+    group.words.some((word) => normalized.includes(normalize(word)))
+  )
+  const matched = hits.filter(Boolean).length
 
-  return { correct: groups.length > 0 && matched === groups.length, matched, total: groups.length }
+  return {
+    correct: groups.length > 0 && matched === groups.length,
+    matched,
+    total: groups.length,
+    matchedLabels: groups.filter((_, i) => hits[i]).map((group) => group.label),
+    missingLabels: groups.filter((_, i) => !hits[i]).map((group) => group.label),
+  }
 }
 
 const VERDICT_LABELS = {

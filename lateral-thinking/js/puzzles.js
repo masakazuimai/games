@@ -1,8 +1,13 @@
 
-import { GENERAL_PUZZLES } from "./data-general.js?v=20261119a"
-import { ENGINEER_PUZZLES } from "./data-engineer.js?v=20261119a"
-import { DESIGNER_PUZZLES } from "./data-designer.js?v=20261119a"
-import { VIDEO_PUZZLES } from "./data-video.js?v=20261119a"
+import { GENERAL_PUZZLES } from "./data-general.js?v=20261122a"
+import { ENGINEER_PUZZLES } from "./data-engineer.js?v=20261122a"
+import { DESIGNER_PUZZLES } from "./data-designer.js?v=20261122a"
+import { VIDEO_PUZZLES } from "./data-video.js?v=20261122a"
+import { ANSWER_EXTRAS } from "./answer-extras.js?v=20261122a"
+
+function withExtras(puzzles) {
+  return puzzles.map((puzzle) => ({ ...puzzle, solutionExtras: ANSWER_EXTRAS[puzzle.id] ?? {} }))
+}
 
 export const GENRES = [
   {
@@ -10,28 +15,28 @@ export const GENRES = [
     code: "NORMAL",
     label: "通常編",
     verdictStyle: "ja",
-    puzzles: GENERAL_PUZZLES,
+    puzzles: withExtras(GENERAL_PUZZLES),
   },
   {
     id: "engineer",
     code: "ENGINEER",
     label: "エンジニア編",
     verdictStyle: "en",
-    puzzles: ENGINEER_PUZZLES,
+    puzzles: withExtras(ENGINEER_PUZZLES),
   },
   {
     id: "designer",
     code: "DESIGNER",
     label: "デザイナー編",
     verdictStyle: "en",
-    puzzles: DESIGNER_PUZZLES,
+    puzzles: withExtras(DESIGNER_PUZZLES),
   },
   {
     id: "video",
     code: "VIDEO EDITOR",
     label: "動画編集者編",
     verdictStyle: "en",
-    puzzles: VIDEO_PUZZLES,
+    puzzles: withExtras(VIDEO_PUZZLES),
   },
 ]
 

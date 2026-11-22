@@ -5,8 +5,8 @@ import {
   countByLevel,
   findGenre,
   totalPuzzleCount,
-} from "./puzzles.js?v=20261119a"
-import { AI_PROVIDERS, callAI } from "./ai.js?v=20261119a"
+} from "./puzzles.js?v=20261122a"
+import { AI_PROVIDERS, callAI } from "./ai.js?v=20261122a"
 import {
   buildAiPrompt,
   checkSolution,
@@ -14,13 +14,13 @@ import {
   parseAiVerdict,
   verdictClass,
   verdictLabel,
-} from "./engine.js?v=20261119a"
+} from "./engine.js?v=20261122a"
 import {
   currentStreak,
   dailyCase,
   dailyResultFor,
   recordDailyClear,
-} from "./daily.js?v=20261119a"
+} from "./daily.js?v=20261122a"
 
 const STORAGE_KEYS = {
   progress: "lateral-thinking:progress",
@@ -71,6 +71,8 @@ const state = {
   finished: false,
   busy: false,
   isDaily: false,
+  nearMisses: 0,
+  appRowsShown: [],
 }
 
 let today = dailyCase()
@@ -356,6 +358,8 @@ async function selectPuzzle(puzzle, genre) {
   state.questions = 0
   state.hintsUsed = 0
   state.finished = false
+  state.nearMisses = 0
+  state.appRowsShown = []
   setMode("question")
   updateMeters()
   renderCaseList()
@@ -412,6 +416,7 @@ async function handleQuestion(question) {
         : "別の言い方で聞いてみてください（AI判定をONにすると自由な質問にも答えられます）",
       ""
     )
+    renderAppRow("unknown")
     return
   }
 
@@ -466,7 +471,7 @@ async function showVerdict(verdict, note, source) {
 
 async function handleAnswer(answer) {
   print(`<span class="mark">A&gt;</span>${escapeHtml(answer)}`, "q")
-  const { correct, matched, total } = checkSolution(answer, state.puzzle)
+  const { correct, matched, total, matchedLabels, missingLabels } = checkSolution(answer, state.puzzle)
 
   if (correct) {
     await finishPuzzle(true)
@@ -475,11 +480,24 @@ async function handleAnswer(answer) {
 
   setMode("question")
   if (matched > 0) {
-    print(`惜しい。核心の ${matched}/${total} までは合っています。もう少し具体的に。`, "hint")
+    state.nearMisses += 1
+    print(nearMissText({ matched, total, matchedLabels, missingLabels }), "hint")
+    if (state.nearMisses >= 2 && state.hintsUsed < MAX_HINTS) {
+      print("/hint で次のヒントが開けます。", "note")
+    }
   } else {
     print("違います。質問を続けてください。", "note")
   }
   printGap()
+}
+
+function nearMissText({ matched, total, matchedLabels, missingLabels }) {
+  const hasLabels = [...matchedLabels, ...missingLabels].every(Boolean)
+  if (!hasLabels) {
+    return `惜しい。核心の ${matched}/${total} までは合っています。もう少し具体的に。`
+  }
+  const quote = (labels) => labels.map((label) => `〔${escapeHtml(label)}〕`).join("")
+  return `惜しい。${quote(matchedLabels)}は合っています。足りないのは${quote(missingLabels)}です。`
 }
 
 async function finishPuzzle(cleared) {
@@ -532,6 +550,8 @@ async function finishPuzzle(cleared) {
   if (cleared) {
     renderShareRow()
     renderAppRow("clear")
+  } else {
+    renderAppRow("giveup")
   }
   print("上のCASE FILESから次の問題を選べます。", "sys")
   printGap()
@@ -638,10 +658,18 @@ function trackAppClick(placement) {
   window.gtag?.("event", "app_store_click", { placement })
 }
 
+const APP_ROW_TEXT = {
+  clear: "続きの新作はアプリで → ",
+  giveup: "もっと深い事件は、アプリ版の新作53問で → ",
+  unknown: "判定表に無い聞き方は、アプリ版なら AI がその場で判定します → ",
+}
+
 function renderAppRow(placement) {
   if (/Android/i.test(navigator.userAgent)) return
+  if (state.appRowsShown.includes(placement)) return
+  state.appRowsShown = [...state.appRowsShown, placement]
   const row = print("", "app-row")
-  row.append("続きの新作はアプリで → ")
+  row.append(APP_ROW_TEXT[placement])
   const anchor = document.createElement("a")
   anchor.href = APP_URL
   anchor.target = "_blank"
