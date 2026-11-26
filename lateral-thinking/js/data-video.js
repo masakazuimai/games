@@ -357,6 +357,7 @@ export const VIDEO_PUZZLES = [
       { any: ["フレームレート"], a: "YES", note: "関係します" },
       { any: ["音"], a: "IRRELEVANT" },
       { any: ["出演者", "内容"], a: "IRRELEVANT" },
+      { any: ["カメラはスマホ", "スマホのカメラ", "スマホで撮"], a: "IRRELEVANT" },
     ],
   },
 
