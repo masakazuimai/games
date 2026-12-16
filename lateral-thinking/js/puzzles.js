@@ -1,9 +1,9 @@
 
-import { GENERAL_PUZZLES } from "./data-general.js?v=20261210a"
-import { ENGINEER_PUZZLES } from "./data-engineer.js?v=20261210a"
-import { DESIGNER_PUZZLES } from "./data-designer.js?v=20261210a"
-import { VIDEO_PUZZLES } from "./data-video.js?v=20261210a"
-import { ANSWER_EXTRAS } from "./answer-extras.js?v=20261210a"
+import { GENERAL_PUZZLES } from "./data-general.js?v=20261216a"
+import { ENGINEER_PUZZLES } from "./data-engineer.js?v=20261216a"
+import { DESIGNER_PUZZLES } from "./data-designer.js?v=20261216a"
+import { VIDEO_PUZZLES } from "./data-video.js?v=20261216a"
+import { ANSWER_EXTRAS } from "./answer-extras.js?v=20261216a"
 
 function withExtras(puzzles) {
   return puzzles.map((puzzle) => ({ ...puzzle, solutionExtras: ANSWER_EXTRAS[puzzle.id] ?? {} }))

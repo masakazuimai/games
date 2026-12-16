@@ -72,7 +72,7 @@
         {
           "@type": "Question",
           "name": "AIやアカウント登録は必要ですか？",
-          "acceptedAnswer": { "@type": "Answer", "text": "不要です。判定は問題ごとに用意された判定表でおこなうため、AIをオフのままでも最後まで遊べます。より自由な質問に答えさせたい場合のみ、任意でAI判定を有効にできます。" }
+          "acceptedAnswer": { "@type": "Answer", "text": "不要です。判定は問題ごとの判定表でおこない、判定表にない聞き方のときだけ運営の AI が はい・いいえ・関係ない で答えます。APIキーや登録は要りません。" }
         },
         {
           "@type": "Question",
@@ -111,16 +111,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="css/style.css?v=20261210a">
+<link rel="stylesheet" href="css/style.css?v=20261216a">
 
-<link rel="manifest" href="manifest.json?v=20261210a">
+<link rel="manifest" href="manifest.json?v=20261216a">
 <meta name="theme-color" content="#0a0a0a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="水平思考クイズ">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261210a">
-<link rel="icon" href="assets/icon-192.png?v=20261210a" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261216a">
+<link rel="icon" href="assets/icon-192.png?v=20261216a" type="image/png">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4871781946658288" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -170,7 +170,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <span class="term-meta">
         <span class="meta-item">q:<b id="qCount">00</b></span>
         <span class="meta-item" id="hintMeter" title="残りヒント">hint <b>●●●</b></span>
-        <button type="button" class="ai-toggle" id="aiToggleBtn" aria-expanded="false">AI:<b id="aiState">OFF</b></button>
       </span>
     </div>
 
@@ -202,30 +201,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <a class="app-cta__btn" href="https://codequest.work/app/lateral-thinking/site" target="_blank" rel="noopener">App Store で見る（無料）</a>
     </div>
     <figure class="app-cta__qr">
-      <img src="assets/qr-app.svg?v=20261210a" width="148" height="148" alt="App Store のアプリのページを開くQRコード" loading="lazy">
+      <img src="assets/qr-app.svg?v=20261216a" width="148" height="148" alt="App Store のアプリのページを開くQRコード" loading="lazy">
       <figcaption>iPhone のカメラで読み取ると App Store が開きます。</figcaption>
     </figure>
   </aside>
-
-  <details class="settings" id="aiSettings">
-    <summary>AI判定の設定（任意）</summary>
-    <p class="settings-note">
-      判定は問題ごとの判定表でおこなうため、<strong>AIをオフのままでも最後まで遊べます</strong>。
-      判定表にない聞き方をしたときだけAIに回すのがこの設定です。真相と判定基準をAIに渡したうえで、
-      「はい／いいえ／関係ありません」のいずれかだけを返させています。
-      利用にはご自身のAPIキーが必要です。
-    </p>
-    <div class="settings-row">
-      <label for="providerSelect">AIプロバイダ</label>
-      <select id="providerSelect"></select>
-    </div>
-    <div class="settings-row" id="apiKeyRow" hidden>
-      <label for="apiKeyInput">APIキー</label>
-      <input type="password" id="apiKeyInput" placeholder="この端末にのみ保存されます" autocomplete="off">
-      <a id="apiKeyLink" href="#" target="_blank" rel="noopener">キーの取得</a>
-    </div>
-    <p class="settings-note small">APIキーはこの端末のブラウザ内（localStorage）にのみ保存され、CodeQuest.workのサーバーには送信されません。</p>
-  </details>
 
   <section class="about">
     <h2>このゲームについて</h2>
@@ -239,6 +218,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <li><strong>今日の1問</strong>は日替わりで全ジャンルから1問が選ばれます。誰が開いても同じ日は同じ問題なので、質問回数を競い合えます。連続してクリアした日数（連続日数）も記録されます</li>
       <li>クリア状況はこの端末に自動保存されます（登録・インストール不要）</li>
       <li><strong>ホーム画面に追加すると、オフラインでも遊べます</strong>。iPhone・iPadはSafariの共有ボタンから「ホーム画面に追加」、Android・PCはブラウザのメニューから「インストール」を選んでください</li>
+      <li>判定表にない質問は、問題の番号と質問文だけを運営の AI 判定のサーバーに送ります（不正な利用を防ぐため Cloudflare Turnstile を使います。あなたを見分ける情報は残さず、質問の記録は90日で消します）。</li>
     </ul>
     <h2>遊び方</h2>
     <ol>
@@ -267,7 +247,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </footer>
 </div>
 
-<script type="module" src="js/main.js?v=20261210a"></script>
+<script type="module" src="js/main.js?v=20261216a"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {

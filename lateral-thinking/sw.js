@@ -1,5 +1,5 @@
 
-const VERSION = "20261210a"
+const VERSION = "20261216a"
 const SHELL_CACHE = `lt-shell-${VERSION}`
 const FONT_CACHE = `lt-font-${VERSION}`
 
@@ -11,7 +11,7 @@ const SHELL_ASSETS = [
   "./js/main.js",
   "./js/puzzles.js",
   "./js/engine.js",
-  "./js/ai.js",
+  "./js/relay.js",
   "./js/daily.js",
   "./js/data-general.js",
   "./js/data-engineer.js",

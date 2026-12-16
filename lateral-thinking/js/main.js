@@ -5,27 +5,23 @@ import {
   countByLevel,
   findGenre,
   totalPuzzleCount,
-} from "./puzzles.js?v=20261210a"
-import { AI_PROVIDERS, callAI } from "./ai.js?v=20261210a"
+} from "./puzzles.js?v=20261216a"
+import { askRelay } from "./relay.js?v=20261216a"
 import {
-  buildAiPrompt,
   checkSolution,
   judgeByRules,
-  parseAiVerdict,
   verdictClass,
   verdictLabel,
-} from "./engine.js?v=20261210a"
+} from "./engine.js?v=20261216a"
 import {
   currentStreak,
   dailyCase,
   dailyResultFor,
   recordDailyClear,
-} from "./daily.js?v=20261210a"
+} from "./daily.js?v=20261216a"
 
 const STORAGE_KEYS = {
   progress: "lateral-thinking:progress",
-  settings: "lateral-thinking:settings",
-  apiKeys: "lateral-thinking:apikeys",
 }
 const MAX_HINTS = 3
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -37,17 +33,10 @@ const el = {
   termTitle: document.getElementById("termTitle"),
   qCount: document.getElementById("qCount"),
   hintMeter: document.getElementById("hintMeter"),
-  aiToggleBtn: document.getElementById("aiToggleBtn"),
-  aiState: document.getElementById("aiState"),
   askForm: document.getElementById("askForm"),
   askInput: document.getElementById("askInput"),
   sendBtn: document.getElementById("sendBtn"),
   promptMark: document.getElementById("promptMark"),
-  aiSettings: document.getElementById("aiSettings"),
-  providerSelect: document.getElementById("providerSelect"),
-  apiKeyRow: document.getElementById("apiKeyRow"),
-  apiKeyInput: document.getElementById("apiKeyInput"),
-  apiKeyLink: document.getElementById("apiKeyLink"),
   resetProgressBtn: document.getElementById("resetProgressBtn"),
   genreTabs: document.getElementById("genreTabs"),
   levelFilter: document.getElementById("levelFilter"),
@@ -78,8 +67,6 @@ const state = {
 let today = dailyCase()
 
 let progress = readJson(STORAGE_KEYS.progress, {})
-let settings = readJson(STORAGE_KEYS.settings, { provider: "off" })
-let apiKeys = readJson(STORAGE_KEYS.apiKeys, {})
 
 
 function readJson(key, fallback) {
@@ -159,20 +146,6 @@ function updateMeters() {
   el.qCount.textContent = String(state.questions).padStart(2, "0")
   const remaining = MAX_HINTS - state.hintsUsed
   el.hintMeter.innerHTML = `hint <b>${"●".repeat(remaining)}${"○".repeat(state.hintsUsed)}</b>`
-}
-
-function aiStatus() {
-  const config = AI_PROVIDERS[settings.provider]
-  if (!config || settings.provider === "off") return "off"
-  if (config.needsKey && !apiKeys[settings.provider]) return "nokey"
-  return "on"
-}
-
-function updateAiBadge() {
-  const status = aiStatus()
-  el.aiState.textContent = { on: "ON", nokey: "KEY?", off: "OFF" }[status]
-  el.aiToggleBtn.classList.toggle("is-on", status === "on")
-  el.aiToggleBtn.classList.toggle("is-warn", status === "nokey")
 }
 
 function setBusy(busy) {
@@ -403,41 +376,18 @@ async function handleQuestion(question) {
   window.gtag?.("event", "question_unmatched", {
     puzzle_id: state.puzzle.id,
     genre: state.playingGenre.id,
-    ai_status: aiStatus(),
+    ai_status: "relay",
     question_text: question.slice(0, 100),
   })
 
-  const status = aiStatus()
-  if (status !== "on") {
-    await showVerdict(
-      "UNKNOWN",
-      status === "nokey"
-        ? "別の言い方で聞いてみてください（AI判定の設定でAPIキーを入れると有効になります）"
-        : "別の言い方で聞いてみてください（AI判定をONにすると自由な質問にも答えられます）",
-      ""
-    )
-    renderAppRow("unknown")
-    return
-  }
-
   const pending = print('<span class="verdict is-unknown">…</span>', "")
-  try {
-    const text = await callAI({
-      provider: settings.provider,
-      prompt: buildAiPrompt(question, state.puzzle),
-      apiKey: apiKeys[settings.provider],
-    })
-    pending.remove()
-    const verdict = parseAiVerdict(text)
-    if (verdict) {
-      await showVerdict(verdict, "", "ai")
-    } else {
-      await showVerdict("UNKNOWN", "別の言い方で聞いてみてください", "ai")
-    }
-  } catch (error) {
-    pending.remove()
-    print(`AI判定に失敗しました: ${escapeHtml(error.message)}`, "error")
+  const result = await askRelay(state.puzzle.id, question)
+  pending.remove()
+  if (result) {
+    await showVerdict(result.verdict, "", "ai")
+  } else {
     await showVerdict("UNKNOWN", "別の言い方で聞いてみてください", "")
+    renderAppRow("unknown")
   }
 }
 
@@ -810,52 +760,6 @@ el.resetProgressBtn.addEventListener("click", () => {
   print("進捗をリセットしました。", "sys")
 })
 
-
-function renderProviderOptions() {
-  el.providerSelect.innerHTML = ""
-  Object.entries(AI_PROVIDERS).forEach(([id, config]) => {
-    const option = document.createElement("option")
-    option.value = id
-    option.textContent = config.label
-    el.providerSelect.appendChild(option)
-  })
-  el.providerSelect.value = settings.provider
-  syncKeyRow()
-}
-
-function syncKeyRow() {
-  const config = AI_PROVIDERS[settings.provider]
-  const needsKey = Boolean(config?.needsKey)
-  el.apiKeyRow.hidden = !needsKey
-  if (needsKey) {
-    el.apiKeyInput.value = apiKeys[settings.provider] ?? ""
-    el.apiKeyLink.href = config.keyUrl ?? "#"
-  }
-  updateAiBadge()
-}
-
-el.providerSelect.addEventListener("change", () => {
-  settings = { ...settings, provider: el.providerSelect.value }
-  writeJson(STORAGE_KEYS.settings, settings)
-  syncKeyRow()
-  if (settings.provider !== "off") {
-    window.gtag?.("event", "ai_enabled", { provider: settings.provider })
-  }
-})
-
-el.apiKeyInput.addEventListener("change", () => {
-  apiKeys = { ...apiKeys, [settings.provider]: el.apiKeyInput.value.trim() }
-  writeJson(STORAGE_KEYS.apiKeys, apiKeys)
-  updateAiBadge()
-})
-
-el.aiToggleBtn.addEventListener("click", () => {
-  el.aiSettings.open = true
-  el.aiSettings.scrollIntoView({ behavior: "smooth", block: "center" })
-  el.providerSelect.focus()
-})
-
-
 function fillPuzzleCounts(total) {
   document.querySelectorAll("[data-puzzle-count]").forEach((node) => {
     node.textContent = String(total)
@@ -870,11 +774,16 @@ function reportDisplayMode() {
 }
 
 async function boot() {
+  for (const key of ["lateral-thinking:apikeys", "lateral-thinking:settings"]) {
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      // 保存領域を使えないブラウザでも起動する
+    }
+  }
   const total = totalPuzzleCount()
   fillPuzzleCounts(total)
-  renderProviderOptions()
   updateMeters()
-  updateAiBadge()
   renderDailyBanner()
   renderGenreTabs()
   renderLevelFilter()
