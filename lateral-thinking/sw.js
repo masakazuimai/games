@@ -1,5 +1,5 @@
 
-const VERSION = "20261216a"
+const VERSION = "20261216b"
 const SHELL_CACHE = `lt-shell-${VERSION}`
 const FONT_CACHE = `lt-font-${VERSION}`
 
