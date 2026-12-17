@@ -2,11 +2,10 @@ name: Deploy to ConoHa
 
 # まずSSH(rsync)で配信を試み、SSH障害中(例: CVE-2026-43499対応の一時停止)で失敗したら
 # 同じ内容をFTPSで自動フォールバック配信する。SSH復旧後はSSHが成功しFTPは自動でスキップされる。
+# 2026-12-17〜 本番は Cloudflare（週次の自動が codequest.work の停止中ページの Worker に出す）。
+# ConoHa へは手で動かしたときだけ（CEO 12-17 選択式「自動で Cloudflare に出す」）
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '*.md'
+  workflow_dispatch:
   workflow_dispatch: {} # 手動実行＝全ゲーム強制デプロイ（取りこぼし時・一括再同期の保険）
 
 jobs:
