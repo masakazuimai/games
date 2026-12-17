@@ -12,6 +12,8 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # 配信先が止まっていても6時間待ち続けないよう15分で打ち切る
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         with:
@@ -84,8 +86,8 @@ jobs:
           PORT=$(echo "${REMOTE_PORT}" | tr -d '[:space:]')
           for name in $TARGETS; do
             echo "Deploying (SSH): ${name} -> ${DEST}/${name}"
-            ssh -p "${PORT}" "${REMOTE}" "mkdir -p ${DEST}/${name}"
-            rsync -az -e "ssh -p ${PORT}" "${name}/" "${REMOTE}:${DEST}/${name}/"
+            ssh -o ConnectTimeout=30 -p "${PORT}" "${REMOTE}" "mkdir -p ${DEST}/${name}"
+            rsync -az -e "ssh -o ConnectTimeout=30 -p ${PORT}" "${name}/" "${REMOTE}:${DEST}/${name}/"
           done
 
       # 第2経路: SSHが失敗したときのみFTPSで自動フォールバック（同じTARGETSを配信）。
@@ -107,7 +109,7 @@ jobs:
           for name in $TARGETS; do
             echo "Deploying (FTPS): ${name} -> ${DEST}/${name}"
             # 明示的FTPS。SSH版 rsync(-az・削除なし)と挙動を揃える。
-            lftp -u "${FTP_USER},${FTP_PASSWORD}" "${FTP_HOST}" -e "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no; mirror -R --verbose '${name}/' '${DEST}/${name}/'; bye"
+            lftp -u "${FTP_USER},${FTP_PASSWORD}" "${FTP_HOST}" -e "set net:timeout 30; set net:max-retries 2; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate no; mirror -R --verbose '${name}/' '${DEST}/${name}/'; bye"
           done
 
       - name: Nothing to deploy
