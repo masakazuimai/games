@@ -5,20 +5,20 @@ import {
   countByLevel,
   findGenre,
   totalPuzzleCount,
-} from "./puzzles.js?v=20261216b"
-import { askRelay } from "./relay.js?v=20261216b"
+} from "./puzzles.js?v=20261217a"
+import { askRelay } from "./relay.js?v=20261217a"
 import {
   checkSolution,
   judgeByRules,
   verdictClass,
   verdictLabel,
-} from "./engine.js?v=20261216b"
+} from "./engine.js?v=20261217a"
 import {
   currentStreak,
   dailyCase,
   dailyResultFor,
   recordDailyClear,
-} from "./daily.js?v=20261216b"
+} from "./daily.js?v=20261217a"
 
 const STORAGE_KEYS = {
   progress: "lateral-thinking:progress",
