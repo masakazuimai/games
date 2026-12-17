@@ -5,7 +5,6 @@ name: Deploy to ConoHa
 # 2026-12-17〜 本番は Cloudflare（週次の自動が codequest.work の停止中ページの Worker に出す）。
 # ConoHa へは手で動かしたときだけ（CEO 12-17 選択式「自動で Cloudflare に出す」）
 on:
-  workflow_dispatch:
   workflow_dispatch: {} # 手動実行＝全ゲーム強制デプロイ（取りこぼし時・一括再同期の保険）
 
 jobs:
